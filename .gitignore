@@ -1,0 +1,15 @@
+__pycache__/
+*.pyc
+req.sh
+req.txt
+burp.txt
+cookies.txt
+token.txt
+ctx.json
+results/
+curl_requests/
+vulnerable_objects.txt
+report_*.html
+report_*.pdf
+venv/
+.venv/
