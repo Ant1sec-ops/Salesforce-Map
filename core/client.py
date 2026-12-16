@@ -1,9 +1,12 @@
 # Salesforce-Map/core/client.py
 # Author: Subhash Paudel
+# Community Edition
+
 import json
 import urllib.parse
 import urllib3
 from curl_cffi import requests
+import subprocess
 
 urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 
@@ -32,23 +35,20 @@ class AuraClient:
 
     def detect_waf(self):
         try:
-            r = self.session.get(self.origin, allow_redirects=True)
-            server = r.headers.get('Server', 'Unknown')
-            cf_ray = r.headers.get('Cf-Ray')
-            
-            waf_info = {"name": "None Detected", "status": "No WAF"}
-            if cf_ray:
-                waf_info = {"name": "Cloudflare", "status": "Active (CF-Ray Present)"}
-            elif "Akamai" in server:
-                waf_info = {"name": "Akamai", "status": "Active"}
-            elif "AWS" in server or "CloudFront" in r.headers.get('Via', ''):
-                waf_info = {"name": "AWS CloudFront", "status": "Active"}
-            elif server != 'Unknown':
-                waf_info = {"name": server, "status": "Active"}
-                
-            return waf_info
-        except Exception:
+            result = subprocess.run(
+                ["wafw00f", self.origin], 
+                capture_output=True, text=True, timeout=30
+            )
+            output = result.stdout
+            if "is behind" in output:
+                for line in output.splitlines():
+                    if "is behind" in line:
+                        return {"name": line.split("is behind")[1].strip().strip("."), "status": "Active"}
+            elif "No WAF detected" in output:
+                return {"name": "None Detected", "status": "No WAF"}
             return {"name": "Unknown", "status": "Detection Failed"}
+        except Exception as e:
+            return {"name": "Error", "status": str(e)}
 
     def execute_action(self, payload, action_type="ApexAction.execute"):
         body = (
