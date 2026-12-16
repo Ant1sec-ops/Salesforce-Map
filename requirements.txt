@@ -1,0 +1,7 @@
+curl_cffi
+colorama
+jinja2
+tabulate
+urllib3
+wafw00f
+weasyprint
