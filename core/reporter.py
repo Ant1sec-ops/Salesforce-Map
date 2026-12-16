@@ -1,11 +1,12 @@
 # Salesforce-Map/core/reporter.py
 # Author: Subhash Paudel
+# Community Edition
+
 import os
 import datetime
 from jinja2 import Template
 
 def generate_report(results, filename="report.html", report_type="html"):
-    # Ensure results is not empty
     if not results:
         print("\033[91m[-] WARNING: No results passed to reporter. Generating empty report.\033[0m")
     
@@ -14,7 +15,6 @@ def generate_report(results, filename="report.html", report_type="html"):
     medium_count = sum(1 for r in results if r.get('risk') == 'MEDIUM')
     total_vulns = critical_count + high_count + medium_count
 
-    # Enrich results with remediation and references
     enriched_results = []
     for r in results:
         r_copy = r.copy()
@@ -40,7 +40,7 @@ def generate_report(results, filename="report.html", report_type="html"):
     <html>
     <head>
         <meta charset="UTF-8">
-        <title>Salesforce-Map Security Report</title>
+        <title>Salesforce-Map (Community Edition) Security Report</title>
         <style>
             body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f4f4f9; padding: 20px; color: #333; }
             h1 { color: #2c3e50; border-bottom: 2px solid #3498db; padding-bottom: 10px; }
@@ -64,7 +64,7 @@ def generate_report(results, filename="report.html", report_type="html"):
         </style>
     </head>
     <body>
-        <h1>Salesforce-Map Assessment Report</h1>
+        <h1>Salesforce-Map (Community Edition) Assessment Report</h1>
         <p><strong>Author:</strong> Subhash Paudel</p>
         <p><strong>Target:</strong> {{ target_url }}</p>
         <p><strong>Date:</strong> {{ date }}</p>
