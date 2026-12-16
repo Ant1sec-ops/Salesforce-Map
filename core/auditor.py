@@ -1,5 +1,7 @@
 # Salesforce-Map/core/auditor.py
 # Author: Subhash Paudel
+# Community Edition
+
 import json
 import urllib.parse
 from .client import AuraClient
