@@ -8,11 +8,10 @@
 
 ---
 
-## Banner
 
-![Salesforce-Map Banner](banner.png)
+![Salesforce-Map Banner](https://raw.githubusercontent.com/Ant1sec-ops/Salesforce-Map/main/salesforcemap-banner.png)
 
-*(Replace `banner.png` with your uploaded banner image path in the repository)*
+
 
 ---
 
