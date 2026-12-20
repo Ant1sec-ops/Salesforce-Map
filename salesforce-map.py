@@ -29,7 +29,7 @@ def print_banner():
 {Style.RESET_ALL}
 {Fore.YELLOW}Author:{Style.RESET_ALL} {Style.BRIGHT}Subhash Paudel{Style.RESET_ALL}
 {Fore.YELLOW}Edition:{Style.RESET_ALL} Community Edition
-{Fore.YELLOW}Version:{Style.RESET_ALL} 2.6.0
+{Fore.YELLOW}Version:{Style.RESET_ALL} 2.7.0
 {Fore.CYAN}{'-' * 60}{Style.RESET_ALL}
     """
     print(banner)
@@ -55,7 +55,8 @@ def main():
         description=f"{Style.BRIGHT}{Fore.CYAN}Salesforce-Map{Style.RESET_ALL} - Community Edition",
         formatter_class=argparse.RawTextHelpFormatter
     )
-    parser.add_argument("-r", "--request", required=True, help="Path to raw cURL request file")
+    parser.add_argument("-r", "--request", required=False, help="Path to raw cURL request file")
+    parser.add_argument("--no-auth", action="store_true", help="Test without authentication (guest mode)")
     parser.add_argument("-l", "--list", help="Path to text file with objects (one per line)")
     parser.add_argument("--proxy", help="Proxy server (e.g., http://127.0.0.1:8080)")
     parser.add_argument("--mode", choices=['graphql', 'soql', 'both'], help="Test mode")
@@ -68,10 +69,26 @@ def main():
     parser.add_argument("--report-type", choices=['html', 'pdf'], default='html', help="Report output format (default: html)")
     args = parser.parse_args()
 
-    url, cookie, context, token = parse_req(args.request)
-    if not all([url, cookie, context, token]):
-        print(f"{Fore.RED}[-] Failed to parse required fields from req.sh{Style.RESET_ALL}")
-        sys.exit(1)
+    # Handle authentication vs unauthenticated mode
+    if args.no_auth:
+        print(f"{Fore.YELLOW}[!] Running in UNAUTHENTICATED (Guest) mode.{Style.RESET_ALL}")
+        if not args.request:
+            print(f"{Fore.RED}[-] For --no-auth, you must provide -r req.sh to get the target URL and context.{Style.RESET_ALL}")
+            sys.exit(1)
+        url, _, context, _ = parse_req(args.request)
+        if not url or not context:
+            print(f"{Fore.RED}[-] Failed to parse URL or context from req.sh{Style.RESET_ALL}")
+            sys.exit(1)
+        cookie = None
+        token = "undefined"  # Aura guest token
+    else:
+        if not args.request:
+            print(f"{Fore.RED}[-] Error: -r/--request is required unless --no-auth is used.{Style.RESET_ALL}")
+            sys.exit(1)
+        url, cookie, context, token = parse_req(args.request)
+        if not all([url, cookie, context, token]):
+            print(f"{Fore.RED}[-] Failed to parse required fields from req.sh{Style.RESET_ALL}")
+            sys.exit(1)
 
     client = AuraClient(url, context, token, cookie, proxy=args.proxy)
     auditor = Auditor(client)
