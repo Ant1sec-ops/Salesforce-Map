@@ -39,7 +39,7 @@ def print_banner():
 {Style.RESET_ALL}
 {Fore.YELLOW}Author:{Style.RESET_ALL} {Style.BRIGHT}Subhash Paudel{Style.RESET_ALL}
 {Fore.YELLOW}Edition:{Style.RESET_ALL} Community Edition
-{Fore.YELLOW}Version:{Style.RESET_ALL} 2.8.0
+{Fore.YELLOW}Version:{Style.RESET_ALL} 2.8.1
 {Fore.CYAN}{'-' * 60}{Style.RESET_ALL}
     """
     print(banner)
@@ -75,7 +75,6 @@ def main():
     parser.add_argument("-r", "--request", help="Path to raw cURL request file")
     parser.add_argument("-u", "--url", help="Target Salesforce Experience Cloud URL")
     parser.add_argument("--no-auth", action="store_true", help="Run without authentication (guest mode)")
-
     parser.add_argument("-l", "--list", help="Path to text file with objects (one per line)")
     parser.add_argument("--proxy", help="Proxy server (e.g., http://127.0.0.1:8080)")
     parser.add_argument("--mode", choices=['graphql', 'soql', 'both'], help="Test mode")
@@ -158,8 +157,8 @@ def main():
         print(f"\n{Fore.CYAN}[*] Enumerating all objects...{Style.RESET_ALL}")
         targets = auditor.get_all_objects()
         if not targets:
-            print(f"{Fore.YELLOW}[-] Could not retrieve objects. Using fallback list.{Style.RESET_ALL}")
-            targets = ["User", "Account", "Contact", "Application__c", "Registration__c"]
+            print(f"{Fore.YELLOW}[-] Could not retrieve objects. Using fallback list of standard objects.{Style.RESET_ALL}")
+            targets = ["User", "Account", "Contact", "Case", "Lead", "Opportunity"]
 
         original_count = len(targets)
         if obj_type == 'custom':
