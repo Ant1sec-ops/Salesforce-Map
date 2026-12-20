@@ -32,6 +32,9 @@ class AuraClient:
         })
         if self.cookie:
             self.session.headers['Cookie'] = self.cookie
+        else:
+            # Guest mode: explicitly ensure no cookie header is sent
+            self.session.headers.pop('Cookie', None)
 
     def detect_waf(self):
         try:
@@ -68,7 +71,7 @@ class AuraClient:
             response = self.session.post(endpoint, data=body, proxies=proxies, timeout=30)
             
             if response.status_code == 401:
-                return None, "401 Unauthorized (Token Expired)"
+                return None, "401 Unauthorized (Token Expired / Guest Blocked)"
             elif response.status_code == 403:
                 return None, "403 Forbidden (WAF Block)"
             elif response.status_code != 200:
